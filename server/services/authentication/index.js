@@ -218,7 +218,7 @@ module.exports = function (app) {
         return next(null, { user, passport })
       } catch (err) {
         if (err.message === 'InvalidPassword') {
-          logger.error(`unauthorized. u:${username}/p:${password}`)
+          logger.error(`unauthorized. u:${username}`)
           return unauthorized(next)
         } else {
           logger.error(err)
@@ -243,7 +243,6 @@ module.exports = function (app) {
                 Invalid bearer token<br/>
                 <p>Origin: ${origin}</p>
                 <p>URL: ${url}</p>
-                <p>Token: ${token}</p>
               </div>
             `
           })
@@ -259,7 +258,6 @@ module.exports = function (app) {
                 Session exists but the user was not found.<br/>
                 <p>Origin: ${origin}</p>
                 <p>URL: ${url}</p>
-                <p>Token: ${token}</p>
                 <p>id: ${session.user_id}</p>
               </div>
             `
@@ -275,7 +273,6 @@ module.exports = function (app) {
                 User is disabled. Bearer token is blocked.<br/>
                 <p>Origin: ${origin}</p>
                 <p>URL: ${url}</p>
-                <p>Token: ${token}</p>
                 <p>id: ${user._id}</p>
                 <p>username: ${user.username}</p>
                 <p>email: ${user.email}</p>
@@ -327,7 +324,6 @@ module.exports = function (app) {
                     <p>id: ${user._id}</p>
                     <p>username: ${user.username}</p>
                     <p>email: ${user.email}</p>
-                    <p>Token: ${token}</p>
                   </div>
                 `
               })
