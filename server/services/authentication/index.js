@@ -237,6 +237,7 @@ module.exports = function (app) {
         const session = await app.models.session.findOne({ token })
         if (!session) {
           app.service.notifications.eventNotifySupport({
+            key: 'invalid-token',
             subject: 'USER ACCESS DENIED',
             body: `
               <div>
@@ -252,6 +253,7 @@ module.exports = function (app) {
         const user = await app.models.users.user.findOne({ _id: session.user_id })
         if (!user) {
           app.service.notifications.eventNotifySupport({
+            key: `user-not-found:${session.user_id}`,
             subject: 'USER ACCESS DENIED',
             body: `
               <div>
@@ -267,6 +269,7 @@ module.exports = function (app) {
 
         if (user.enabled === false) {
           app.service.notifications.eventNotifySupport({
+            key: `user-disabled:${user._id}`,
             subject: 'USER ACCESS DENIED',
             body: `
               <div>
@@ -314,6 +317,7 @@ module.exports = function (app) {
             )  {
               // only notify security errors
               app.service.notifications.eventNotifySupport({
+                key: `jwt-failed:${user._id}`,
                 subject: 'USER ACCESS DENIED',
                 body: `
                   <div>
@@ -428,6 +432,7 @@ module.exports = function (app) {
         const data = err.data
 
         app.service.notifications.eventNotifySupport({
+          key: `member-login:${user?._id}`,
           subject: 'MEMBER LOGIN ALERT',
           body: `
             <div>
@@ -474,13 +479,29 @@ module.exports = function (app) {
           id: 1,
           credential: 1,
           username: 1,
-          email: 1
+          email: 1,
+          enabled: 1
         })
         .populate('customer', { name: 1, config: 1 })
         .execPopulate()
 
       if (!member.user) {
         throw new ClientError('Invalid session. User is no longer available')
+      }
+      if (member.user.enabled === false) {
+        app.service.notifications.eventNotifySupport({
+          key: `user-disabled:${member.user._id}`,
+          subject: 'USER ACCESS DENIED',
+          body: `
+            <div>
+              User is disabled. Login is blocked.<br/>
+              <p>id: ${member.user._id}</p>
+              <p>username: ${member.user.username}</p>
+              <p>email: ${member.user.email}</p>
+            </div>
+          `
+        })
+        throw new ClientError('Forbidden', { code: 'UserDisabled', statusCode: 403 })
       }
       if (!member.customer) {
         throw new ClientError('Invalid session. Organization is no longer available')
