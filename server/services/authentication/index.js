@@ -351,6 +351,27 @@ module.exports = function (app) {
       }
     }
 
+    /**
+     *
+     * Disabled users and users waiting for activation both have enabled=false.
+     * Only the second ones hold an invitation and never had a local password.
+     *
+     * @param {User} user
+     * @return {Promise<Boolean>}
+     *
+     */
+    async isPendingActivation (user) {
+      if (user.enabled === true || !user.invitation_token) {
+        return false
+      }
+
+      const passport = await app.models.passport.findOne({
+        user_id: user._id,
+        protocol: 'local'
+      })
+      return !passport
+    }
+
     async membersLogin ({ user, passport, customerName = null }) {
       try {
         let customer

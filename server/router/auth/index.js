@@ -111,7 +111,7 @@ module.exports = (app) => {
           .notifications
           .email
           .sendPasswordRecoveryToken({ user, token })
-      } else {
+      } else if (await app.service.authentication.isPendingActivation(user)) {
         user.invitation_token = app.service.authentication.issue({
           email: user.email
         })

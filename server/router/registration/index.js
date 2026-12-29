@@ -233,6 +233,9 @@ module.exports = (app) => {
     }
 
     const user = users[0]
+    if (!await app.service.authentication.isPendingActivation(user)) {
+      throw new ClientError('User not found', { statusCode: 404 })
+    }
 
     await usernameAvailable(app, username, user)
 
