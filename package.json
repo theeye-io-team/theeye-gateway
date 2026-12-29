@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node ./server",
+    "test": "node --test test/",
     "build": "docker build . --tag 'theeye-gateway:1.0.0'",
     "release": "npx standard-version -t ''"
   },
