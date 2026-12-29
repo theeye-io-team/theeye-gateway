@@ -56,7 +56,7 @@ module.exports = function (app) {
         } else {
           const member = await existentUserFlow(app, customer, user, context)
 
-            if (user.enabled !== true) {
+            if (await app.service.authentication.isPendingActivation(user)) {
               // send user activation email
               user.invitation_token = app.service
                 .authentication
